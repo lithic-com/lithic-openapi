@@ -26350,6 +26350,7 @@ components:
           minimum: 1
         memo:
           type: string
+          maxLength: 512
         user_defined_id:
           type: string
         effective_date:
@@ -26376,6 +26377,7 @@ components:
       properties:
         memo:
           type: string
+          maxLength: 512
         effective_date:
           type: string
           format: date
