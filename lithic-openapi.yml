@@ -21760,6 +21760,8 @@ components:
             - INTERLINK
             - MAESTRO
             - MASTERCARD
+            - MONEYPASS
+            - NYCE
             - UNKNOWN
             - VISA
           example: MASTERCARD
@@ -27681,6 +27683,8 @@ components:
             - INTERLINK
             - MAESTRO
             - MASTERCARD
+            - MONEYPASS
+            - NYCE
             - UNKNOWN
             - VISA
         network_risk_score:
