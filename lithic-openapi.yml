@@ -11567,7 +11567,7 @@ components:
       name: Idempotency-Key
       schema:
         type: string
-        format: uuid
+        maxLength: 255
       example: 65a9dad4-1b60-4686-83fd-65b25078a4b4
     cardToken:
       examples:
