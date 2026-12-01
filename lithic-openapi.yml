@@ -19334,6 +19334,7 @@ components:
           type:
             - string
             - 'null'
+          maxLength: 512
           description: Reason for the hold
         token:
           type: string
@@ -19357,6 +19358,7 @@ components:
           type:
             - string
             - 'null'
+          maxLength: 512
           description: Reason for voiding the hold
     payment_details:
       title: Payment Details
@@ -26258,6 +26260,7 @@ components:
           type: integer
         memo:
           type: string
+          maxLength: 512
         user_defined_id:
           type: string
         effective_date:
@@ -26283,6 +26286,7 @@ components:
       properties:
         memo:
           type: string
+          maxLength: 512
         effective_date:
           type: string
           format: date
@@ -26296,6 +26300,7 @@ components:
       properties:
         memo:
           type: string
+          maxLength: 512
         effective_date:
           type: string
           format: date
