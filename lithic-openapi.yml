@@ -23255,7 +23255,7 @@ components:
           format: uuid
           type: string
         transaction_token:
-          description: Globally unique identifier denoting the associated transaction. For settlement records with type `CLEARING`, `FINANCIAL`, or `NON_FINANCIAL`, this references a card transaction token. For settlement records with type `CHARGEBACK`, `REPRESENTMENT`, `PREARBITRATION`, `ARBITRATION`, or `COLLABORATION`, this references the dispute transaction token. May be null for certain settlement types.
+          description: Globally unique identifier denoting the associated transaction. For settlement records with type `CLEARING`, `FINANCIAL`, or `NON_FINANCIAL`, this references a card transaction token. For settlement records with type `CHARGEBACK`, `REPRESENTMENT`, `FINAL_CHARGEBACK`, `PREARBITRATION`, `ARBITRATION`, or `COLLABORATION`, this references the dispute transaction token. May be null for certain settlement types.
           example: e34a817f-119d-4976-9fb3-8b020b8bbec3
           format: uuid
           type:
@@ -23266,7 +23266,7 @@ components:
           example: 1900
           type: integer
         type:
-          description: The type of settlement record.
+          description: The type of settlement record. `FINAL_CHARGEBACK` applies to American Express only, where the issuer disputes the second presentment and liability moves back to the acquirer.
           enum:
             - ADJUSTMENT
             - ARBITRATION
@@ -23274,6 +23274,7 @@ components:
             - CLEARING
             - COLLABORATION
             - FEE
+            - FINAL_CHARGEBACK
             - FINANCIAL
             - NON_FINANCIAL
             - PREARBITRATION
