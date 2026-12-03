@@ -13385,6 +13385,7 @@ components:
         - ACH_DEBIT_RECEIPT
         - CARD_TRANSACTION_UPDATE
         - ACH_PAYMENT_UPDATE
+        - ASA_FALLBACK_AUTHORIZATION
       description: The event stream during which the rule will be evaluated.
     auth-rule-token:
       title: Auth Rule Token
@@ -13560,7 +13561,7 @@ components:
         - `BUSINESS_ACCOUNT`: a single business account.
         - `CARD_TAG`: every card that carries the given tag (`key` and `value`).
 
-        `CARD` and `CARD_TAG` entities can only be used with rules on the `AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
+        `CARD` and `CARD_TAG` entities can only be used with rules on the `AUTHORIZATION`, `ASA_FALLBACK_AUTHORIZATION`, `THREE_DS_AUTHENTICATION`, `TOKENIZATION` and `CARD_TRANSACTION_UPDATE` event streams. Rules on the other event streams accept `PROGRAM`, `ACCOUNT` and `BUSINESS_ACCOUNT` only.
       oneOf:
         - $ref: '#/components/schemas/auth-rule-program-entity'
         - $ref: '#/components/schemas/auth-rule-card-entity'
@@ -13606,10 +13607,10 @@ components:
       description: |-
         The type of Auth Rule. For certain rule types, this determines the event stream during which it will be evaluated. For rules that can be applied to one of several event streams, the effective one is defined by the separate `event_stream` field.
 
-        - `VELOCITY_LIMIT`: AUTHORIZATION event stream.
+        - `VELOCITY_LIMIT`: AUTHORIZATION or ASA_FALLBACK_AUTHORIZATION event stream.
         - `MERCHANT_LOCK`: AUTHORIZATION event stream.
-        - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION, ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or ACH_PAYMENT_UPDATE event stream.
-        - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION, ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, or ACH_PAYMENT_UPDATE event stream.
+        - `CONDITIONAL_ACTION`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION, ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
+        - `TYPESCRIPT_CODE`: AUTHORIZATION, THREE_DS_AUTHENTICATION, TOKENIZATION, ACH_CREDIT_RECEIPT, ACH_DEBIT_RECEIPT, CARD_TRANSACTION_UPDATE, ACH_PAYMENT_UPDATE, or ASA_FALLBACK_AUTHORIZATION event stream.
         - `OTHER`: A rule whose type is not exposed through this API. Rules of this type are read-only; `OTHER` cannot be used when creating a rule.
     velocity-scope:
       title: Velocity Limits Scope
@@ -13617,7 +13618,11 @@ components:
       enum:
         - CARD
         - ACCOUNT
-      description: The scope the velocity is calculated for
+        - PROGRAM
+      description: |-
+        The scope the velocity is calculated for
+
+        `PROGRAM` counts every transaction in the program. Velocity limit rules accept it only on the ASA_FALLBACK_AUTHORIZATION event stream, with a period of at most one day.
     velocity-limit-period:
       title: Velocity Limit Period
       oneOf:
@@ -13763,6 +13768,20 @@ components:
               - UNSPECIFIED
               - UNKNOWN
           description: PAN entry modes to include in the velocity calculation. Transactions not matching any of the provided will not be included in the calculated velocity.
+        include_tags:
+          type:
+            - 'null'
+            - object
+          additionalProperties:
+            type: string
+          description: Tag key-value pairs to include in the velocity calculation. Only transactions matching all specified tag key-value pairs will be included in the calculated velocity.
+        exclude_tags:
+          type:
+            - 'null'
+            - object
+          additionalProperties:
+            type: string
+          description: Tag key-value pairs to exclude from the velocity calculation. Transactions matching all specified tag key-value pairs will be excluded from the calculated velocity.
     velocity-limit-parameters:
       title: Velocity Limit Parameters
       type: object
@@ -13772,6 +13791,7 @@ components:
         period:
           $ref: '#/components/schemas/velocity-limit-period'
         filters:
+          description: Tags are set after a transaction is decided, so `include_tags` and `exclude_tags` don't filter the transaction being evaluated.
           $ref: '#/components/schemas/velocity-limit-filters'
         limit_amount:
           anyOf:
@@ -14450,22 +14470,6 @@ components:
       title: Spend Velocity Filters
       allOf:
         - $ref: '#/components/schemas/velocity-limit-filters'
-        - type: object
-          properties:
-            include_tags:
-              type:
-                - 'null'
-                - object
-              additionalProperties:
-                type: string
-              description: Tag key-value pairs to include in the velocity calculation. Only transactions matching all specified tag key-value pairs will be included in the calculated velocity.
-            exclude_tags:
-              type:
-                - 'null'
-                - object
-              additionalProperties:
-                type: string
-              description: Tag key-value pairs to exclude from the velocity calculation. Transactions matching all specified tag key-value pairs will be excluded from the calculated velocity.
     conditional-card-transaction-update-action-parameters:
       title: Conditional Action (Card Transaction Update) Parameters
       type: object
@@ -14759,21 +14763,21 @@ components:
       description: |-
         A feature made available to the rule. The `name` field is the variable name used in the rule function signature. The `type` field determines which data the feature provides to the rule at evaluation time.
 
-        - `AUTHORIZATION`: The authorization request being evaluated. Only available for AUTHORIZATION event stream rules.
+        - `AUTHORIZATION`: The authorization request being evaluated. Only available for AUTHORIZATION and ASA_FALLBACK_AUTHORIZATION event stream rules.
         - `AUTHENTICATION`: The 3DS authentication request being evaluated. Only available for THREE_DS_AUTHENTICATION event stream rules.
         - `TOKENIZATION`: The tokenization request being evaluated. Only available for TOKENIZATION event stream rules.
         - `ACH_RECEIPT`: The ACH receipt being evaluated. Only available for ACH_CREDIT_RECEIPT and ACH_DEBIT_RECEIPT event stream rules.
         - `CARD_TRANSACTION`: The card transaction being evaluated. Only available for CARD_TRANSACTION_UPDATE event stream rules.
         - `ACH_PAYMENT`: The ACH payment being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
         - `EXTERNAL_BANK_ACCOUNT`: The external bank account tied to the ACH payment being evaluated. Only available for ACH_PAYMENT_UPDATE event stream rules.
-        - `CARD`: The card associated with the event. Available for AUTHORIZATION, THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
-        - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
+        - `CARD`: The card associated with the event. Available for AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, and CARD_TRANSACTION_UPDATE event stream rules.
+        - `ACCOUNT_HOLDER`: The account holder associated with the event. Available for AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, THREE_DS_AUTHENTICATION, CARD_TRANSACTION_UPDATE, and ACH_PAYMENT_UPDATE event stream rules.
         - `IP_METADATA`: IP address metadata for the request. Available for THREE_DS_AUTHENTICATION event stream rules.
-        - `SPEND_VELOCITY`: Spend velocity data for the card or account. Requires `scope`, `period`, and optionally `filters` to configure the velocity calculation. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+        - `SPEND_VELOCITY`: Spend velocity data for the card, account, or program. `PROGRAM` is supported on ASA_FALLBACK_AUTHORIZATION rules, where its period is limited to one day. Requires `scope`, `period`, and optionally `filters` to configure the velocity calculation. Available for AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
         - `PAYMENT_VELOCITY`: ACH payment velocity data, aggregated over the given scope. Requires `scope`, `period`, and optionally `filters` to configure the velocity calculation. Available for ACH_PAYMENT_UPDATE event stream rules.
-        - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since the last approval for the card or account. Requires `scope`. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+        - `CONSECUTIVE_DECLINES`: The number of consecutive declined transactions since the last approval for the card or account. Requires `scope`. Available for AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
         - `ACH_PAYMENT_HISTORY`: Windowed settled-amount statistics derived from the financial account's ACH payment history. Requires `scope`. Available for ACH_PAYMENT_UPDATE event stream rules.
-        - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the entity's transaction history. Requires `scope` to specify whether to load card, account, or business account history. Available for AUTHORIZATION and CARD_TRANSACTION_UPDATE event stream rules.
+        - `TRANSACTION_HISTORY_SIGNALS`: Behavioral feature state derived from the entity's transaction history. Requires `scope` to specify whether to load card, account, or business account history. Available for AUTHORIZATION, ASA_FALLBACK_AUTHORIZATION, and CARD_TRANSACTION_UPDATE event stream rules.
       allOf:
         - type: object
           properties:
@@ -15662,6 +15666,33 @@ components:
         explanation:
           type: string
           description: Optional explanation for why this action was taken
+    result-asa-fallback-authorization-action:
+      title: ASA Fallback Authorization Action (Result)
+      oneOf:
+        - $ref: '#/components/schemas/result-authorization-action'
+        - title: Approve Action (ASA Fallback Authorization)
+          description: An applicable fallback rule approves the authorization unless it declines, challenges, or partially approves it, so this action does not change the outcome. It records the rule's explanation in the rule results.
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - APPROVE
+          required:
+            - type
+        - title: Partial Approve Action (ASA Fallback Authorization)
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - PARTIAL_APPROVE
+            approved_amount:
+              type: integer
+              description: The amount approved, in the smallest unit of the cardholder billing currency
+          required:
+            - type
+            - approved_amount
     auth-rule-result:
       title: Auth Rule Result
       description: Result of an Auth Rule evaluation
@@ -15706,6 +15737,28 @@ components:
               items:
                 allOf:
                   - $ref: '#/components/schemas/result-authorization-action'
+                  - $ref: '#/components/schemas/action_explanation'
+          required:
+            - token
+            - auth_rule_token
+            - event_token
+            - transaction_token
+            - evaluation_time
+            - rule_version
+            - mode
+            - actions
+            - event_stream
+        - title: ASA Fallback Authorization Result
+          properties:
+            event_stream:
+              const: ASA_FALLBACK_AUTHORIZATION
+              description: The event stream during which the rule was evaluated
+            actions:
+              type: array
+              description: Actions returned by the rule evaluation
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/result-asa-fallback-authorization-action'
                   - $ref: '#/components/schemas/action_explanation'
           required:
             - token
