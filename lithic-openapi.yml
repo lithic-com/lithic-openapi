@@ -1181,7 +1181,6 @@ paths:
           explode: true
           schema:
             type: object
-            minProperties: 1
             maxProperties: 10
             propertyNames:
               minLength: 1
