@@ -16680,6 +16680,8 @@ components:
         - EXTERNAL_FEDNOW_RELEASED
         - EXTERNAL_FEDNOW_REVERSED
         - EXTERNAL_FEDNOW_SETTLED
+        - EXTERNAL_INTEREST_EARNED
+        - EXTERNAL_INTEREST_EARNED_REVERSAL
         - EXTERNAL_RTP_CANCELED
         - EXTERNAL_RTP_INITIATED
         - EXTERNAL_RTP_RELEASED
@@ -22884,6 +22886,8 @@ components:
         - CURRENCY_CONVERSION_REVERSAL
         - INTEREST
         - INTEREST_REVERSAL
+        - EXTERNAL_INTEREST_EARNED
+        - EXTERNAL_INTEREST_EARNED_REVERSAL
         - INSTALLMENT_FEE
         - INSTALLMENT_FEE_REVERSAL
         - LATE_PAYMENT
@@ -26422,6 +26426,7 @@ components:
         - QUARTERLY
         - MONTHLY
         - FEE
+        - EXTERNAL_INTEREST_EARNED
     create_management_operation_public_request:
       title: Create Management Operation Request
       type: object
