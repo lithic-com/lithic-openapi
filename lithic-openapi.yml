@@ -1039,23 +1039,6 @@ paths:
                 comment:
                   description: Additional context or information related to the account.
                   type: string
-                verification_address:
-                  description: Address used during Address Verification Service (AVS) checks during transactions if enabled via Auth Rules. This field is deprecated as AVS checks are no longer supported by Auth Rules. The field will be removed from the schema in a future release.
-                  properties:
-                    address1:
-                      type: string
-                    address2:
-                      type: string
-                    city:
-                      type: string
-                    country:
-                      type: string
-                    postal_code:
-                      type: string
-                    state:
-                      type: string
-                  type: object
-                  deprecated: true
               type: object
         required: true
       responses:
@@ -1073,13 +1056,6 @@ paths:
                     state: ACTIVE
                     token: ecbd1d58-0299-48b3-84da-6ed7f5bf9ec1
                     created: '2024-01-11T19:50:36Z'
-                    verification_address:
-                      address1: 5 Broad Street
-                      address2: ''
-                      city: New York
-                      country: USA
-                      postal_code: '10001'
-                      state: NY
               schema:
                 $ref: '#/components/schemas/AccountConfiguration'
           description: OK
@@ -13294,40 +13270,6 @@ components:
           example: b68b7424-aa69-4cbc-a946-30d90181b621
           format: uuid
           type: string
-        verification_address:
-          properties:
-            address1:
-              description: Valid deliverable address (no PO boxes).
-              example: 124 Old Forest Way
-              type: string
-            address2:
-              description: Unit or apartment number (if applicable).
-              example: Apt 21
-              type: string
-            city:
-              description: City name.
-              example: Seattle
-              type: string
-            country:
-              description: Country name. Only USA is currently supported.
-              example: USA
-              type: string
-            postal_code:
-              description: Valid postal code. Only USA postal codes (ZIP codes) are currently supported, entered as a five-digit postal code or nine-digit postal code (ZIP+4) using the format 12345-1234.
-              example: '98109'
-              type: string
-            state:
-              description: Valid state code. Only USA state codes are currently supported, entered in uppercase ISO 3166-2 two-character format.
-              example: WA
-              type: string
-          required:
-            - address1
-            - city
-            - country
-            - postal_code
-            - state
-          type: object
-          deprecated: true
         created:
           description: Timestamp of when the account was created.
           format: date-time
