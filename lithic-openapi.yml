@@ -19696,6 +19696,9 @@ components:
             - $ref: '#/components/schemas/interest_details'
         statement_type:
           $ref: '#/components/schemas/statement_type'
+        currency:
+          type: string
+          description: 3-character alphabetic ISO 4217 code for the currency of the statement
       required:
         - token
         - financial_account_token
@@ -19715,6 +19718,7 @@ components:
         - credit_product_token
         - account_standing
         - statement_type
+        - currency
     statements_response:
       title: Statements Response
       type: object
@@ -20003,6 +20007,9 @@ components:
           anyOf:
             - type: 'null'
             - $ref: '#/components/schemas/interest_details'
+        currency:
+          type: string
+          description: 3-character alphabetic ISO 4217 code for the currency of the loan tape
       required:
         - token
         - financial_account_token
@@ -20026,6 +20033,7 @@ components:
         - ending_balance
         - available_credit
         - interest_details
+        - currency
     loan_tapes_response:
       title: Loan Tapes Response
       type: object
@@ -20266,6 +20274,9 @@ components:
         installment_plan_adjustment:
           description: Amount credited to this plan after the plan was recalculated. The plan amount is not changed, and this credit reduces the amount owed
           type: integer
+        currency:
+          type: string
+          description: 3-character alphabetic ISO 4217 code for the currency of the installment plan
       required:
         - token
         - financial_account_token
@@ -20286,6 +20297,7 @@ components:
         - updated
         - installments
         - installment_plan_adjustment
+        - currency
     installment_plans_response:
       title: Installment Plans Response
       type: object
@@ -20428,6 +20440,9 @@ components:
         installment_plan_adjustment:
           description: Amount credited to this plan after the plan was recalculated, as of this statement. The plan amount is not changed, and this credit reduces the amount owed
           type: integer
+        currency:
+          type: string
+          description: 3-character alphabetic ISO 4217 code for the currency of the installment plan
       required:
         - token
         - installment_plan_token
@@ -20448,6 +20463,7 @@ components:
         - updated
         - installments
         - installment_plan_adjustment
+        - currency
     installment_plan_statements_response:
       title: Installment Plan Statements Response
       type: object
