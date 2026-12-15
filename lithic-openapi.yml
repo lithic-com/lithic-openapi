@@ -14003,6 +14003,7 @@ components:
                   * `PAN_ENTRY_MODE`: The method by which the cardholder's primary account number (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`, `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`, `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`, `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
                   * `TRANSACTION_AMOUNT`: The base transaction amount (in cents) plus the acquirer fee field in the settlement/cardholder billing currency. This is the amount the issuer should authorize against unless the issuer is paying the acquirer fee on behalf of the cardholder. Use an integer value.
                   * `CASH_AMOUNT`: The cash amount of the transaction in minor units (cents). This represents the amount of cash being withdrawn or advanced. Use an integer value.
+                  * `AMOUNT_CERTAINTY`: Whether the authorization amount is final or an estimate that the merchant may revise when the transaction clears. Valid values are `FINAL`, `ESTIMATED`, `UNKNOWN`. `FINAL` applies only where the network explicitly marks the amount as final. `UNKNOWN` means the network did not indicate finality. When the authorization has no amount to assess, such as a zero-amount account verification, the attribute has no value and matches no condition, including `IS_NOT_ONE_OF`.
                   * `RISK_SCORE`: Network-provided score assessing risk level associated with a given authorization. Scores are on a range of 0-999, with 0 representing the lowest risk and 999 representing the highest risk. For Visa transactions, where the raw score has a range of 0-99, Lithic will normalize the score by multiplying the raw score by 10x. Use an integer value.
                   * `CARD_TRANSACTION_COUNT_15M`: The number of transactions on the card in the trailing 15 minutes before the authorization. Use an integer value.
                   * `CARD_TRANSACTION_COUNT_1H`: The number of transactions on the card in the trailing hour up and until the authorization. Use an integer value.
@@ -14011,6 +14012,8 @@ components:
                   * `CARD_DECLINE_COUNT_1H`: The number of declined transactions on the card in the trailing hour up and until the authorization. Use an integer value.
                   * `CARD_DECLINE_COUNT_24H`: The number of declined transactions on the card in the trailing 24 hours up and until the authorization. Use an integer value.
                   * `CARD_STATE`: The current state of the card. Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+                  * `CARD_TYPE`: The type of the card associated with the transaction. Valid values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+                  * `CARD_PROGRAM_FAMILY`: The program family of the card associated with the transaction. Valid values are `CONSUMER`, `COMMERCIAL`. For programs with no family configured, the family is treated as `CONSUMER`.
                   * `PIN_ENTERED`: Indicates whether a PIN was entered during the transaction. Valid values are `TRUE`, `FALSE`.
                   * `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`, `OK`, `BLOCKED`.
                   * `WALLET_TYPE`: For transactions using a digital wallet token, indicates the source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`, `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
@@ -14042,6 +14045,7 @@ components:
                   - PAN_ENTRY_MODE
                   - TRANSACTION_AMOUNT
                   - CASH_AMOUNT
+                  - AMOUNT_CERTAINTY
                   - RISK_SCORE
                   - CARD_TRANSACTION_COUNT_15M
                   - CARD_TRANSACTION_COUNT_1H
@@ -14050,6 +14054,8 @@ components:
                   - CARD_DECLINE_COUNT_1H
                   - CARD_DECLINE_COUNT_24H
                   - CARD_STATE
+                  - CARD_TYPE
+                  - CARD_PROGRAM_FAMILY
                   - PIN_ENTERED
                   - PIN_STATUS
                   - WALLET_TYPE
@@ -14453,6 +14459,9 @@ components:
                   * `LIABILITY_SHIFT`: Indicates whether chargeback liability shift to the issuer applies to the transaction. Valid values are `NONE`, `3DS_AUTHENTICATED`, or `TOKEN_AUTHENTICATED`.
                   * `PAN_ENTRY_MODE`: The method by which the cardholder's primary account number (PAN) was entered. Valid values are `AUTO_ENTRY`, `BAR_CODE`, `CONTACTLESS`, `ECOMMERCE`, `ERROR_KEYED`, `ERROR_MAGNETIC_STRIPE`, `ICC`, `KEY_ENTERED`, `MAGNETIC_STRIPE`, `MANUAL`, `OCR`, `SECURE_CARDLESS`, `UNSPECIFIED`, `UNKNOWN`, or `CREDENTIAL_ON_FILE`.
                   * `WALLET_TYPE`: For transactions using a digital wallet token, indicates the source of the token. Valid values are `APPLE_PAY`, `GOOGLE_PAY`, `SAMSUNG_PAY`, `MASTERPASS`, `MERCHANT`, `OTHER`, `NONE`.
+                  * `CARD_STATE`: The current state of the card. Valid values are `CLOSED`, `OPEN`, `PAUSED`, `PENDING_ACTIVATION`, `PENDING_FULFILLMENT`.
+                  * `CARD_TYPE`: The type of the card associated with the transaction. Valid values are `MERCHANT_LOCKED`, `PHYSICAL`, `SINGLE_USE`, `VIRTUAL`.
+                  * `PIN_STATUS`: The current state of card's PIN. Valid values are `NOT_SET`, `OK`, `BLOCKED`.
                   * `CARD_AGE`: The age of the card in seconds at the time of evaluation. Use an integer value.
                   * `ACCOUNT_AGE`: The age of the account holder's account in seconds at the time of evaluation. Use an integer value. For programs where Lithic does not manage or retain account holder data, this attribute does not evaluate.
                   * `SPEND_VELOCITY_COUNT`: The number of transactions matching the specified filters within the given period. Requires `parameters` with `scope`, `period`, and optional `filters`. Use an integer value.
@@ -14481,6 +14490,9 @@ components:
                   - LIABILITY_SHIFT
                   - PAN_ENTRY_MODE
                   - WALLET_TYPE
+                  - CARD_STATE
+                  - CARD_TYPE
+                  - PIN_STATUS
                   - CARD_AGE
                   - ACCOUNT_AGE
                   - SPEND_VELOCITY_COUNT
