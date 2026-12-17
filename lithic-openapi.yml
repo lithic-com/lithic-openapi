@@ -4357,7 +4357,7 @@ paths:
       operationId: getEventSubscriptions
       parameters:
         - $ref: '#/components/parameters/endingBefore'
-        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/eventsPageSize'
         - $ref: '#/components/parameters/startingAfter'
       responses:
         '200':
@@ -4585,7 +4585,7 @@ paths:
         - $ref: '#/components/parameters/endTime'
         - $ref: '#/components/parameters/endingBefore'
         - $ref: '#/components/parameters/eventSubscriptionToken'
-        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/eventsPageSize'
         - $ref: '#/components/parameters/startingAfter'
       responses:
         '200':
@@ -4745,7 +4745,7 @@ paths:
         - Event
   /v1/events:
     get:
-      description: List all events.
+      description: List all events. Events older than 90 days are not returned.
       operationId: getEvents
       parameters:
         - description: Event types to filter events by.
@@ -4768,7 +4768,7 @@ paths:
         - $ref: '#/components/parameters/beginTime'
         - $ref: '#/components/parameters/endTime'
         - $ref: '#/components/parameters/endingBefore'
-        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/eventsPageSize'
         - $ref: '#/components/parameters/startingAfter'
       responses:
         '200':
@@ -4847,7 +4847,7 @@ paths:
         - $ref: '#/components/parameters/endTime'
         - $ref: '#/components/parameters/endingBefore'
         - $ref: '#/components/parameters/eventToken'
-        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/eventsPageSize'
         - $ref: '#/components/parameters/startingAfter'
       responses:
         '200':
@@ -11624,6 +11624,15 @@ components:
       schema:
         format: uuid
         type: string
+    eventsPageSize:
+      description: Page size (for pagination).
+      in: query
+      name: page_size
+      schema:
+        default: 50
+        maximum: 250
+        minimum: 1
+        type: integer
     eventSubscriptionToken:
       in: path
       name: event_subscription_token
