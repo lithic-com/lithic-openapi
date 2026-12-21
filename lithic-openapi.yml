@@ -7566,21 +7566,60 @@ paths:
       description: List network total records with optional filters. Not available in sandbox.
       operationId: listNetworkTotals
       parameters:
-        - description: Singular report date to filter on (YYYY-MM-DD). Cannot be populated in conjunction with report_date_begin or report_date_end.
+        - description: 'Deprecated: Use network_report_date. Singular report date to filter on (YYYY-MM-DD). Cannot be populated in conjunction with report_date_begin or report_date_end'
           in: query
           name: report_date
+          deprecated: true
           schema:
             format: date
             type: string
-        - description: Earliest report date to filter on, inclusive (YYYY-MM-DD).
+        - description: 'Deprecated: Use network_report_date_begin. Earliest report date to filter on, inclusive (YYYY-MM-DD)'
           in: query
           name: report_date_begin
+          deprecated: true
           schema:
             format: date
             type: string
-        - description: Latest report date to filter on, inclusive (YYYY-MM-DD).
+        - description: 'Deprecated: Use network_report_date_end. Latest report date to filter on, inclusive (YYYY-MM-DD)'
           in: query
           name: report_date_end
+          deprecated: true
+          schema:
+            format: date
+            type: string
+        - description: Singular network report date to filter on (YYYY-MM-DD). Cannot be populated in conjunction with network_report_date_begin, network_report_date_end or the report_date parameters
+          in: query
+          name: network_report_date
+          schema:
+            format: date
+            type: string
+        - description: Earliest network report date to filter on, inclusive (YYYY-MM-DD). Cannot be populated in conjunction with the report_date parameters
+          in: query
+          name: network_report_date_begin
+          schema:
+            format: date
+            type: string
+        - description: Latest network report date to filter on, inclusive (YYYY-MM-DD). Cannot be populated in conjunction with the report_date parameters
+          in: query
+          name: network_report_date_end
+          schema:
+            format: date
+            type: string
+        - description: Singular Lithic report date to filter on (YYYY-MM-DD). Cannot be populated in conjunction with lithic_report_date_begin or lithic_report_date_end
+          in: query
+          name: lithic_report_date
+          schema:
+            format: date
+            type: string
+        - description: Earliest Lithic report date to filter on, inclusive (YYYY-MM-DD)
+          in: query
+          name: lithic_report_date_begin
+          schema:
+            format: date
+            type: string
+        - description: Latest Lithic report date to filter on, inclusive (YYYY-MM-DD)
+          in: query
+          name: lithic_report_date_end
           schema:
             format: date
             type: string
@@ -7596,6 +7635,8 @@ paths:
               - MASTERCARD
               - MAESTRO
               - INTERLINK
+              - MONEYPASS
+              - NYCE
         - description: Institution ID to filter on.
           in: query
           name: institution_id
@@ -23513,6 +23554,9 @@ components:
         - settlement_institution_id
         - settlement_service
         - report_date
+        - network_report_date
+        - lithic_report_date
+        - expected_value_date
         - currency
         - is_complete
         - amounts
@@ -23532,7 +23576,9 @@ components:
             - MASTERCARD
             - MAESTRO
             - INTERLINK
-          description: Card network where the transaction took place. ALLPOINT, AMEX, VISA, MASTERCARD, MAESTRO, or INTERLINK.
+            - MONEYPASS
+            - NYCE
+          description: Card network where the transaction took place.
         institution_id:
           type: string
           description: 'The institution that activity occurred on. For Mastercard: ICA (Interbank Card Association). For Maestro: institution ID. For Visa: lowest level SRE (Settlement Reporting Entity).'
@@ -23545,7 +23591,20 @@ components:
         report_date:
           type: string
           format: date
-          description: Date that the network total record applies to. YYYY-MM-DD format.
+          deprecated: true
+          description: 'Deprecated: Use `network_report_date`. Date that the network total record applies to. YYYY-MM-DD format.'
+        network_report_date:
+          type: string
+          format: date
+          description: Date the network uses for activity during authorization and in reporting. YYYY-MM-DD format.
+        lithic_report_date:
+          type: string
+          format: date
+          description: Date the network total is reported on in the Settlement Summary and Details. YYYY-MM-DD format.
+        expected_value_date:
+          type: string
+          format: date
+          description: Date the funds are expected to be transferred. YYYY-MM-DD format.
         cycle:
           type: integer
           description: The clearing cycle that the network total record applies to. Mastercard only.
@@ -23589,6 +23648,9 @@ components:
           settlement_institution_id: '1000000001'
           settlement_service: '015'
           report_date: '2025-02-25'
+          network_report_date: '2025-02-25'
+          lithic_report_date: '2025-02-25'
+          expected_value_date: '2025-02-25'
           currency: CAD
           is_complete: true
           amounts:
@@ -23620,6 +23682,9 @@ components:
               settlement_institution_id: '1000000001'
               settlement_service: '015'
               report_date: '2025-02-25'
+              network_report_date: '2025-02-25'
+              lithic_report_date: '2025-02-25'
+              expected_value_date: '2025-02-25'
               currency: CAD
               is_complete: true
               amounts:
@@ -23635,6 +23700,9 @@ components:
               settlement_institution_id: '1000000001'
               settlement_service: '001'
               report_date: '2025-02-25'
+              network_report_date: '2025-02-25'
+              lithic_report_date: '2025-02-25'
+              expected_value_date: '2025-02-25'
               currency: USD
               is_complete: true
               amounts:
@@ -23650,6 +23718,9 @@ components:
               settlement_institution_id: '031511'
               settlement_service: US00000001
               report_date: '2025-02-25'
+              network_report_date: '2025-02-25'
+              lithic_report_date: '2025-02-25'
+              expected_value_date: '2025-02-25'
               currency: USD
               cycle: 1
               is_complete: false
@@ -23665,6 +23736,9 @@ components:
               settlement_institution_id: '031511'
               settlement_service: US00000001
               report_date: '2025-02-25'
+              network_report_date: '2025-02-25'
+              lithic_report_date: '2025-02-25'
+              expected_value_date: '2025-02-25'
               currency: USD
               cycle: 2
               is_complete: true
