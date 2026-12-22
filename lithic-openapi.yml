@@ -2172,10 +2172,42 @@ paths:
       summary: Create card
       tags:
         - Card
+  /v1/cards/with_pan:
+    post:
+      description: |
+        Create a card and return it including the full PAN, and optionally the CVV. Accepts the same parameters as Create card, except `bulk_order_token`, which is not supported. Requires PCI access on your program.
+      operationId: postCardsWithPan
+      parameters:
+        - $ref: '#/components/parameters/idempotencyKey'
+        - $ref: '#/components/parameters/includeCvv'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/schema'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pci_card_response'
+          description: OK
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      summary: Create card with PAN
+      tags:
+        - Card
   /v1/cards/search_by_pan:
     post:
       description: |-
-        Get card configuration such as spend limit and state. Customers must be PCI compliant to use this endpoint. Please contact [support.lithic.com](https://support.lithic.com/) for questions.
+        Get card configuration such as spend limit and state. Customers must be PCI compliant to use this endpoint. Please contact [support.lithic.com](https://support.lithic.com/) for questions. Scoped API keys do not receive `pan` or `cvv` from this endpoint. Use `GET /v1/cards/{card_token}/with_pan` to retrieve the CVV.
         *Note: this is a `POST` endpoint because it is more secure to send sensitive data in a request body than in a URL.*
       operationId: searchCardByPan
       requestBody:
@@ -2385,6 +2417,34 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       summary: Update card
+      tags:
+        - Card
+  /v1/cards/{card_token}/with_pan:
+    get:
+      description: |
+        Get a card including the full PAN, and optionally the CVV. Requires PCI access on your program.
+      operationId: getCardWithPanByToken
+      parameters:
+        - $ref: '#/components/parameters/cardToken'
+        - $ref: '#/components/parameters/includeCvv'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/pci_card_response'
+          description: OK
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      summary: Get card with PAN
       tags:
         - Card
   /v1/cards/{card_token}/balances:
@@ -11608,6 +11668,19 @@ components:
         type: string
         maxLength: 255
       example: 65a9dad4-1b60-4686-83fd-65b25078a4b4
+    includeCvv:
+      description: Additional data to include in the response. Pass `cvv` to also return the card's CVV.
+      explode: false
+      in: query
+      name: include
+      required: false
+      schema:
+        items:
+          enum:
+            - cvv
+          type: string
+        type: array
+      style: form
     cardToken:
       examples:
         cardTokenExample:
@@ -16563,6 +16636,157 @@ components:
           examples:
             - pan: '4111111289144142'
               cvv: '776'
+    schema:
+      properties:
+        account_token:
+          description: |
+            Globally unique identifier for the account that the card will be associated with. Required for programs enrolling users using the [/account\_holders endpoint](https://docs.lithic.com/docs/account-holders-kyc). See [Managing Your Program](doc:managing-your-program) for more information.
+          format: uuid
+          type: string
+        card_program_token:
+          description: For card programs with more than one BIN range. This must be configured with Lithic before use. Identifies the card program/BIN range under which to create the card. If omitted, will utilize the program's default `card_program_token`. In Sandbox, use 00000000-0000-0000-1000-000000000000 and 00000000-0000-0000-2000-000000000000 to test creating cards on specific card programs.
+          example: 5e9483eb-8103-4e16-9794-2106111b2eca
+          format: uuid
+          type: string
+        bulk_order_token:
+          description: Globally unique identifier for an existing bulk order to associate this card with. When specified, the card will be added to the bulk order for batch shipment. Only applicable to cards of type PHYSICAL
+          example: 5e9483eb-8103-4e16-9794-2106111b2eca
+          format: uuid
+          type: string
+        carrier:
+          $ref: '#/components/schemas/Carrier'
+        digital_card_art_token:
+          description: Specifies the digital card art to be displayed in the user’s digital wallet after tokenization. This artwork must be approved by Mastercard and configured by Lithic to use. See [Flexible Card Art Guide](https://docs.lithic.com/docs/about-digital-wallets#flexible-card-art).
+          example: 5e9483eb-8103-4e16-9794-2106111b2eca
+          format: uuid
+          type: string
+        exp_month:
+          description: Two digit (MM) expiry month. If neither `exp_month` nor `exp_year` is provided, an expiration date five years in the future will be generated. Five years is the maximum expiration date. Cards expire at the end of this month in UTC. A card with expiry month 01 can be used through 23:59:59 UTC on January 31 and is declined from 00:00:00 UTC on February 1.
+          example: '06'
+          maxLength: 2
+          minLength: 2
+          type: string
+        exp_year:
+          description: Four digit (yyyy) expiry year. If neither `exp_month` nor `exp_year` is provided, an expiration date five years in the future will be generated. Five years is the maximum expiration date.
+          example: '2027'
+          maxLength: 4
+          minLength: 4
+          type: string
+        memo:
+          description: Friendly name to identify the card.
+          example: New Card
+          type: string
+        pin:
+          description: Encrypted PIN block (in base64). Applies to cards of type `PHYSICAL` and `VIRTUAL`. See [Encrypted PIN Block](https://docs.lithic.com/docs/cards#encrypted-pin-block).
+          type: string
+        product_id:
+          description: Only applicable to cards of type `PHYSICAL`. This must be configured with Lithic before use. Specifies the configuration (i.e., physical card art) that the card should be manufactured with.
+          example: '1'
+          type: string
+        replacement_for:
+          description: Globally unique identifier for the card that this card will replace. If the card type is `PHYSICAL` it will be replaced by a `PHYSICAL` card. If the card type is `VIRTUAL` it will be replaced by a `VIRTUAL` card.
+          example: 5e9483eb-8103-4e16-9794-2106111b2eca
+          format: uuid
+          type: string
+        replacement_substatus:
+          description: |
+            Card state substatus values for the card that this card will replace:
+            * `LOST` - The physical card is no longer in the cardholder's possession due to being lost or never received by the cardholder.
+            * `COMPROMISED` - Card information has been exposed, potentially leading to unauthorized access. This may involve physical card theft, cloning, or online data breaches.
+            * `DAMAGED` - The physical card is not functioning properly, such as having chip failures or a demagnetized magnetic stripe.
+            * `END_USER_REQUEST` - The cardholder requested the closure of the card for reasons unrelated to fraud or damage, such as switching to a different product or closing the account.
+            * `ISSUER_REQUEST` - The issuer closed the card for reasons unrelated to fraud or damage, such as account inactivity, product or policy changes, or technology upgrades.
+            * `NOT_ACTIVE` - The card hasn’t had any transaction activity for a specified period, applicable to statuses like `PAUSED` or `CLOSED`.
+            * `SUSPICIOUS_ACTIVITY` - The card has one or more suspicious transactions or activities that require review. This can involve prompting the cardholder to confirm legitimate use or report confirmed fraud.
+            * `INTERNAL_REVIEW` - The card is temporarily paused pending further internal review.
+            * `EXPIRED` - The card has expired and has been closed without being reissued.
+            * `UNDELIVERABLE` - The card cannot be delivered to the cardholder and has been returned.
+            * `OTHER` - The reason for the status does not fall into any of the above categories. A comment should be provided to specify the reason.
+          enum:
+            - LOST
+            - COMPROMISED
+            - DAMAGED
+            - END_USER_REQUEST
+            - ISSUER_REQUEST
+            - NOT_ACTIVE
+            - SUSPICIOUS_ACTIVITY
+            - INTERNAL_REVIEW
+            - EXPIRED
+            - UNDELIVERABLE
+            - OTHER
+          type: string
+        replacement_comment:
+          description: Additional context or information related to the card that this card will replace.
+          type: string
+        replacement_account_token:
+          description: Restricted field limited to select use cases. Lithic will reach out directly if this field should be used. Globally unique identifier for the replacement card's account. If this field is specified, `replacement_for` must also be specified. If `replacement_for` is specified and this field is omitted, the replacement card's account will be inferred from the card being replaced.
+          example: 5e9483eb-8103-4e16-9794-2106111b2eca
+          format: uuid
+          type: string
+        shipping_address:
+          $ref: '#/components/schemas/ShippingAddress'
+        shipping_method:
+          description: |
+            Shipping method for the card. Only applies to cards of type PHYSICAL.
+            Use of options besides `STANDARD` require additional permissions.
+
+            * `STANDARD` - USPS regular mail or similar international option, with no tracking
+            * `STANDARD_WITH_TRACKING` - USPS regular mail or similar international option, with tracking
+            * `PRIORITY` - USPS Priority, 1-3 day shipping, with tracking
+            * `EXPRESS` - FedEx or UPS depending on card manufacturer, Express, 3-day shipping, with tracking
+            * `2_DAY` - FedEx or UPS depending on card manufacturer, 2-day shipping, with tracking
+            * `EXPEDITED` - FedEx or UPS depending on card manufacturer, Standard Overnight or similar international option, with tracking
+            * `BULK` - Card will be shipped as part of a bulk fulfillment order. The shipping method and timeline are inherited from the parent bulk order.
+          enum:
+            - 2_DAY
+            - BULK
+            - EXPEDITED
+            - EXPRESS
+            - PRIORITY
+            - STANDARD
+            - STANDARD_WITH_TRACKING
+          type: string
+        spend_limit:
+          description: Amount (in cents) to limit approved authorizations (e.g. 100000 would be a $1,000 limit). Transaction requests above the spend limit will be declined. Note that a spend limit of 0 is effectively no limit, and should only be used to reset or remove a prior limit. Only a limit of 1 or above will result in declined transactions due to checks against the card limit.
+          example: 0
+          minimum: 0
+          type: integer
+        spend_limit_duration:
+          $ref: '#/components/schemas/spend_limit_duration'
+        state:
+          description: |
+            Card state values:
+            * `OPEN` - Card will approve authorizations (if they match card and account parameters).
+            * `PAUSED` - Card will decline authorizations, but can be resumed at a later time.
+          enum:
+            - OPEN
+            - PAUSED
+          type: string
+        tags:
+          $ref: '#/components/schemas/tags'
+          description: |
+            Key-value pairs to tag the card with. A replacement card does not inherit tags from the card it replaces. A card can have at most 50 tags, with keys up to 40 characters and values up to 500 characters
+        type:
+          default: VIRTUAL
+          description: |
+            Card types:
+            * `VIRTUAL` - Card will authorize at any merchant and can be added to a digital wallet like Apple Pay or Google Pay (if the card program is digital wallet-enabled).
+            * `PHYSICAL` - Manufactured and sent to the cardholder. We offer white label branding, credit, ATM, PIN debit, chip/EMV, NFC and magstripe functionality. Reach out at [lithic.com/contact](https://lithic.com/contact) for more information.
+            * `SINGLE_USE` - Card is closed upon first successful authorization.
+            * `MERCHANT_LOCKED` - Card is locked to the first merchant that successfully authorizes the card.
+            * `UNLOCKED` - *[Deprecated]* Similar behavior to VIRTUAL cards, please use VIRTUAL instead.
+            * `DIGITAL_WALLET` - *[Deprecated]* Similar behavior to VIRTUAL cards, please use VIRTUAL instead.
+          enum:
+            - MERCHANT_LOCKED
+            - PHYSICAL
+            - SINGLE_USE
+            - VIRTUAL
+            - UNLOCKED
+            - DIGITAL_WALLET
+          type: string
+      required:
+        - type
+      type: object
     tags-patch:
       title: Tags Patch
       description: Key-value pairs to merge into a resource's tags. Supplied keys are added or overwritten, a key with a `null` value is removed, and omitted keys remain unchanged
