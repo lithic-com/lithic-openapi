@@ -14029,6 +14029,8 @@ components:
           $ref: '#/components/schemas/authentication-3ds-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
@@ -14125,6 +14127,8 @@ components:
             - $ref: '#/components/schemas/hold-adjustment-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
@@ -14372,6 +14376,8 @@ components:
           $ref: '#/components/schemas/ach-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
@@ -14475,6 +14481,8 @@ components:
           $ref: '#/components/schemas/tokenization-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
@@ -14578,6 +14586,8 @@ components:
           $ref: '#/components/schemas/card-transaction-update-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
@@ -14758,6 +14768,8 @@ components:
           $ref: '#/components/schemas/ach-payment-update-action'
         conditions:
           type: array
+          description: Conditions that must all match for the action to apply, up to 100
+          maxItems: 100
           items:
             type: object
             properties:
